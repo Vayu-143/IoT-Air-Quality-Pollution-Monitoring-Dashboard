@@ -1,0 +1,12 @@
+AIR QUALITY REPORT
+==================================================
+2026-06-12 15:57:54.223301 | AQI:157 | Temp:35.41 | Humidity:68.76 | Status:Moderate
+2026-06-12 15:57:54.223301 | AQI:102 | Temp:20.3 | Humidity:46.04 | Status:Moderate
+2026-06-12 15:57:54.223301 | AQI:222 | Temp:34.23 | Humidity:39.75 | Status:Poor
+2026-06-12 15:57:54.223301 | AQI:308 | Temp:34.12 | Humidity:68.68 | Status:Hazardous
+2026-06-12 15:57:54.223301 | AQI:320 | Temp:38.49 | Humidity:64.8 | Status:Hazardous
+2026-06-12 15:57:54.223301 | AQI:279 | Temp:33.25 | Humidity:79.84 | Status:Poor
+2026-06-12 15:57:54.223301 | AQI:353 | Temp:39.2 | Humidity:45.83 | Status:Hazardous
+2026-06-12 15:57:54.223301 | AQI:299 | Temp:39.29 | Humidity:41.88 | Status:Poor
+2026-06-12 15:57:54.223301 | AQI:64 | Temp:26.36 | Humidity:47.26 | Status:Good
+2026-06-12 15:57:54.223301 | AQI:335 | Temp:21.45 | Humidity:77.74 | Status:Hazardous
