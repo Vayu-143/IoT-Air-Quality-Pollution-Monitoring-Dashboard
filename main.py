@@ -1,9 +1,9 @@
 import streamlit as st
 import pandas as pd
 import datetime
+import random
 import plotly.graph_objects as go
 from streamlit_autorefresh import st_autorefresh
-import subprocess
 
 # ==================================================
 # PAGE CONFIG
@@ -30,7 +30,6 @@ st_autorefresh(
 
 try:
     df = pd.read_csv("data/air_quality_log.csv")
-
 except FileNotFoundError:
     st.error("air_quality_log.csv not found")
     st.stop()
@@ -51,7 +50,7 @@ alert = str(latest["Alert"])
 # HEADER & CONTROLS
 # ==================================================
 
-col1, col2, col3 = st.columns([6, 1, 2])
+col1, col2, col3 = st.columns([6, 1, 3])
 
 with col1:
     st.title("🌍 IoT Air Quality Monitoring Dashboard")
@@ -62,7 +61,21 @@ with col2:
 
 with col3:
     if st.button("⚡ Generate New Sensor Reading"):
-        subprocess.run(["python", "python_simulation/simulator.py"])
+        new_row = {
+            "Timestamp": datetime.datetime.now().strftime('%Y-%m-%d %H:%M:%S'),
+            "AQI": random.randint(50, 400),
+            "Temperature": round(random.uniform(20, 40), 2),
+            "Humidity": round(random.uniform(30, 90), 2),
+            "Status": random.choice(["Good", "Moderate", "Poor", "Hazardous"]),
+            "Alert": random.choice(["ON", "OFF"])
+        }
+        
+        # Append new data to dataframe
+        new_df = pd.DataFrame([new_row])
+        df = pd.concat([df, new_df], ignore_index=True)
+        
+        # Save back to CSV
+        df.to_csv("data/air_quality_log.csv", index=False)
         st.rerun()
 
 st.caption(
@@ -78,165 +91,107 @@ st.divider()
 col1, col2, col3 = st.columns(3)
 
 with col1:
-    st.metric(
-        label="AQI",
-        value=int(aqi)
-    )
+    st.metric(label="AQI", value=int(aqi))
 
 with col2:
-    st.metric(
-        label="Temperature (°C)",
-        value=round(temp, 2)
-    )
+    st.metric(label="Temperature (°C)", value=round(temp, 2))
 
 with col3:
-    st.metric(
-        label="Humidity (%)",
-        value=round(humidity, 2)
-    )
+    st.metric(label="Humidity (%)", value=round(humidity, 2))
 
 # ==================================================
 # GAUGES
 # ==================================================
 
 st.divider()
-
 st.subheader("📡 Live Sensor Gauges")
 
-fig_aqi = go.Figure(
-    go.Indicator(
-        mode="gauge+number",
-        value=aqi,
-        title={"text": "AQI"},
-        gauge={
-            "axis": {"range": [0, 500]},
-            "bar": {"color": "white"},
-            "steps": [
-                {"range": [0, 100], "color": "green"},
-                {"range": [100, 200], "color": "yellow"},
-                {"range": [200, 300], "color": "orange"},
-                {"range": [300, 500], "color": "red"}
-            ]
-        }
-    )
-)
+fig_aqi = go.Figure(go.Indicator(
+    mode="gauge+number", value=aqi, title={"text": "AQI"},
+    gauge={
+        "axis": {"range": [0, 500]}, "bar": {"color": "white"},
+        "steps": [
+            {"range": [0, 100], "color": "green"},
+            {"range": [100, 200], "color": "yellow"},
+            {"range": [200, 300], "color": "orange"},
+            {"range": [300, 500], "color": "red"}
+        ]
+    }
+))
 
-fig_temp = go.Figure(
-    go.Indicator(
-        mode="gauge+number",
-        value=temp,
-        title={"text": "Temperature °C"},
-        gauge={
-            "axis": {"range": [0, 50]},
-            "bar": {"color": "white"},
-            "steps": [
-                {"range": [0, 20], "color": "lightblue"},
-                {"range": [20, 35], "color": "green"},
-                {"range": [35, 50], "color": "red"}
-            ]
-        }
-    )
-)
+fig_temp = go.Figure(go.Indicator(
+    mode="gauge+number", value=temp, title={"text": "Temperature °C"},
+    gauge={
+        "axis": {"range": [0, 50]}, "bar": {"color": "white"},
+        "steps": [
+            {"range": [0, 20], "color": "lightblue"},
+            {"range": [20, 35], "color": "green"},
+            {"range": [35, 50], "color": "red"}
+        ]
+    }
+))
 
-fig_humidity = go.Figure(
-    go.Indicator(
-        mode="gauge+number",
-        value=humidity,
-        title={"text": "Humidity %"},
-        gauge={
-            "axis": {"range": [0, 100]},
-            "bar": {"color": "white"},
-            "steps": [
-                {"range": [0, 30], "color": "orange"},
-                {"range": [30, 70], "color": "green"},
-                {"range": [70, 100], "color": "blue"}
-            ]
-        }
-    )
-)
+fig_humidity = go.Figure(go.Indicator(
+    mode="gauge+number", value=humidity, title={"text": "Humidity %"},
+    gauge={
+        "axis": {"range": [0, 100]}, "bar": {"color": "white"},
+        "steps": [
+            {"range": [0, 30], "color": "orange"},
+            {"range": [30, 70], "color": "green"},
+            {"range": [70, 100], "color": "blue"}
+        ]
+    }
+))
 
 g1, g2, g3 = st.columns(3)
-
-with g1:
-    st.plotly_chart(fig_aqi, use_container_width=True)
-
-with g2:
-    st.plotly_chart(fig_temp, use_container_width=True)
-
-with g3:
-    st.plotly_chart(fig_humidity, use_container_width=True)
+with g1: st.plotly_chart(fig_aqi, use_container_width=True)
+with g2: st.plotly_chart(fig_temp, use_container_width=True)
+with g3: st.plotly_chart(fig_humidity, use_container_width=True)
 
 # ==================================================
-# POLLUTION & ALERT STATUS
+# STATUS & STATISTICS
 # ==================================================
 
 st.divider()
-
 col1, col2 = st.columns(2)
-
 with col1:
     st.subheader("🏭 Pollution Classification")
     status_icon = {"Good": "🟢", "Moderate": "🟡", "Poor": "🟠", "Hazardous": "🔴"}
     st.markdown(f"## {status_icon.get(status,'⚪')} {status}")
-
 with col2:
     st.subheader("🚨 Alert Status")
-    if alert.upper() == "ON":
-        st.error("Hazardous Air Quality Detected")
-    else:
-        st.success("Air Quality Within Safe Limits")
-
-# ==================================================
-# AQI STATISTICS
-# ==================================================
+    if alert.upper() == "ON": st.error("Hazardous Air Quality Detected")
+    else: st.success("Air Quality Within Safe Limits")
 
 st.divider()
 st.subheader("📊 AQI Statistics")
-
 s1, s2, s3 = st.columns(3)
 with s1: st.metric("Maximum AQI", int(df["AQI"].max()))
 with s2: st.metric("Minimum AQI", int(df["AQI"].min()))
 with s3: st.metric("Average AQI", round(df["AQI"].mean(), 2))
 
 # ==================================================
-# AQI REFERENCE TABLE
+# ADDITIONAL SECTIONS
 # ==================================================
 
 st.divider()
 st.subheader("AQI Reference Table")
-aqi_table = pd.DataFrame({
-    "AQI Range": ["0 - 100", "101 - 200", "201 - 300", "301+"],
-    "Category": ["Good", "Moderate", "Poor", "Hazardous"]
-})
-st.table(aqi_table)
-
-# ==================================================
-# REMAINING SECTIONS
-# ==================================================
-# (Charts, Data Table, Download, and Project Info sections remain identical)
+st.table(pd.DataFrame({"AQI Range": ["0 - 100", "101 - 200", "201 - 300", "301+"], 
+                       "Category": ["Good", "Moderate", "Poor", "Hazardous"]}))
 
 st.divider()
 st.subheader("☁ ThingSpeak Cloud Integration")
-st.info("Cloud Platform : ThingSpeak\n\nChannel ID : 3406614\n\nData Synchronization: Python Simulation → ThingSpeak → Dashboard")
+st.info("Cloud Platform : ThingSpeak\n\nChannel ID : 3406614")
 
 st.divider()
-st.subheader("📈 AQI Trend")
-st.line_chart(df["AQI"])
-st.subheader("🌡 Temperature Trend")
-st.line_chart(df["Temperature"])
-st.subheader("💧 Humidity Trend")
-st.line_chart(df["Humidity"])
+st.subheader("📈 Trends")
+st.line_chart(df[["AQI", "Temperature", "Humidity"]])
 
 st.divider()
 st.subheader("📄 Sensor Logs")
 st.dataframe(df, use_container_width=True)
 
 st.divider()
-csv = df.to_csv(index=False)
-st.download_button(label="📥 Download Air Quality Report", data=csv, file_name="air_quality_report.csv", mime="text/csv")
+st.download_button("📥 Download Air Quality Report", df.to_csv(index=False), "air_quality_report.csv", "text/csv")
 
-st.divider()
-st.success("""
-    IoT-Based Air Quality & Pollution Monitoring Dashboard
-    Technologies: Python, Streamlit, Plotly, ESP32, MQ135, DHT11, ThingSpeak
-""")
+st.success("IoT-Based Air Quality & Pollution Monitoring Dashboard")
